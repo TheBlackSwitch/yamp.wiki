@@ -1,7 +1,7 @@
 ![Logo banner](https://github.com/TheBlackSwitch/yamp/blob/main/ASSETS/logo_long.png)
 Welcome to the documentation. Here you'll find refrences and examples on how to interact with the library
 
-# :computer: Installation
+# Installation
 
 There are 3 install methods available. Pick the one that suits you the best.
 
