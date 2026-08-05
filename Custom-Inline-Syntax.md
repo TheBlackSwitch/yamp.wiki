@@ -123,16 +123,8 @@ In our syntax we'd also like to be able to just write a normal ``\`` this can be
 To register an escape character we can use the ``static register_escape_chars() {}`` method you've seen before. This will result in our code looking like this:
 ```ts
 class LineBreak extends YAMP.InlineParser {
-  static parse(input: string, CHAR_MAP: CharMap, char_map_line: number, char_map_idx: number, options: options): Array<YAMP.InlineModifier> {
-     let modifiers = [];
-
-     for(let i = 0; i < input.length; i++) { // Loop through all characters in the string
-        if(input.charAt(i) === "\\" && input.charAt(i - 1) === " " && input.charAt(i + 1) === " ") { // Check for a backslash with spaces before and after     modifiers.push(YAMP.InlineModifier.new_replace(i - 1, 3, '<br>'));
-        }
-     }
-
-     return modifiers;
-  }
+  
+  ...
 
   static register_escape_chars() { // Register \ as an escape character
     return "\\";
@@ -141,7 +133,9 @@ class LineBreak extends YAMP.InlineParser {
 ```
 
 # 🗺️Char Maps
-Now the last thing we have to do is handle the charmap and make sure the three characters `` \ `` get removed. This can be done by calling the appropriate methods on the provided ``CHAR_MAP`` object. Please refer to [Handeling Charmaps](https://github.com/TheBlackSwitch/yamp/wiki/Handeling-Charmaps) for more information. This means our code would look something like this: 
+Now the last thing we have to is update the charmap according to our changes. Our syntax `` \ `` should get removed completely from the charmap as we aren't producing any visible characters in the output html. 
+
+This can be done by interacting with the provided ``CHAR_MAP`` object. Please refer to [Handeling Charmaps](https://github.com/TheBlackSwitch/yamp/wiki/Handeling-Charmaps) for more information. This means our code would look something like this: 
 ```ts
 class LineBreak extends YAMP.InlineParser {
   static parse(input: string, CHAR_MAP: CharMap, char_map_line: number, char_map_idx: number, options: options): Array<YAMP.InlineModifier> {
@@ -156,9 +150,7 @@ class LineBreak extends YAMP.InlineParser {
      return modifiers;
   }
 
-  static register_escape_chars() {
-    return "\\";
-  }
+  ...
 }
 ```
 
@@ -177,9 +169,7 @@ class LineBreak extends YAMP.InlineParser {
      return modifiers;
   }
 
-  static register_escape_chars() {
-    return "\\";
-  }
+  ...
 }
 ```
 
