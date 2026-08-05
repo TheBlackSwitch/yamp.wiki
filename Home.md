@@ -2,7 +2,7 @@
 Welcome to the documentation!<br>
 **Here you'll find refrences and examples on how to interact with the library.** Let's get started!
 
-# WIP!!!!
+# This wiki is currently WIP
 
 # 🖥️ Installation
 
