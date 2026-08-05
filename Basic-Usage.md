@@ -61,7 +61,7 @@ This method is used to modify the global options. Once called, it will keep thos
 
 
 
-# Example: 
+# Example
 ```js
 import * as YAMP from "https://cdn.jsdelivr.net/npm/@theblackswitch/yamp@latest/dist/main.js"
 import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify/+esm';
