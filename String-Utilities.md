@@ -1,3 +1,4 @@
+![Logo](https://github.com/TheBlackSwitch/yamp/blob/main/ASSETS/logo_long.png)
 YAMP also comes with some handy helper methods which you can use to implement your custom syntax. All of these methods are accessed via ``YAMP.StringHelper``
 
 # ⚒️Available methods
