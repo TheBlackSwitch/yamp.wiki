@@ -7,6 +7,8 @@ To make it easier to understand, we'll use a small example. Let's say we want to
 - [Creating the class](#creating-the-class)
 - [Modifiers](#modifiers)
 - [Implementing the syntax](#implementing-the-syntax)
+- [Escaping Characters](#escaping-characters)
+- [Char Maps](#char-maps)
 
 # 📝Creating the class
 To implement your syntax, start by extending the class ``YAMP.InlineParser``.
