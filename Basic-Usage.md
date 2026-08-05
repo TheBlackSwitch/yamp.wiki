@@ -5,7 +5,7 @@ Welcome to the introduction page!<br>
 
 **To start using YAMP you only need to familiarize yourself with 2 methods:**
 
-# Parsing
+# 🖌️Parsing
 ```js
 YAMP.parse();
 ```
@@ -22,7 +22,7 @@ The parse method is used to parse a markdown formatted input and return both the
     - <ins>absolute_map</ins>: **array<number>** (holds the exact position of each character in the markdown input)
     - <ins>width_map</ins>: **array<number>** (holds the width of each character: 0 is a width of 1, 1 of 2 until 254. 255 means a width of 0)
 
-# Options 
+# ⚙️Options 
 ```js
 YAMP.set_options();
 ```
@@ -61,7 +61,7 @@ This method is used to modify the global options. Once called, it will keep thos
 
 
 
-# Example
+# 🖼️Example
 ```js
 import * as YAMP from "https://cdn.jsdelivr.net/npm/@theblackswitch/yamp@latest/dist/main.js"
 import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify/+esm';
