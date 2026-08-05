@@ -5,13 +5,19 @@ This page will learn you how you can implement your own custom markdown-like sin
 To make it easier to understand, we'll use a small example. Let's say we want to use the syntax ``!> `` to implement a linkable refrence point. For example something like ``!> important part`` would turn into ``<span id="important-part"></span>`` and we can add ``#important-part`` to the url to link to this point.
 
 # 📄Table of contents
+- [Creating the class](#creating-the-class);
+- [Parsing](#parsing)
+- [Generating](#%EF%B8%8Fgenerating)
+- [Escaping Characters](#escaping-characters)
+- [Char Maps](#%EF%B8%8Fchar-maps)
+
 
 # 📝Creating the class
 To implement your syntax, start by extending the class ``YAMP.SingleLineParser``
 
 For example:
 ```ts
-class RefrencePoint extends YAMP.InlineParser {
+class RefrencePoint extends YAMP.SingleLineParser {
 
 }
 ```
@@ -42,4 +48,107 @@ This method will be used to implement our actual syntax. It will run for every l
 - <ins>parsers</ins>: An array containing all enabled features
 - <ins>options</ins>: A way to access the options object. You can add any custom keys inside that object.
 
-This method has basically 2 return options. It returns ``YAMP.Parser.FAIL`` to indicate that this feature didn't parse correctly as the syntax isn't present in the source markdown.
+
+
+This method has basically 2 return options. It returns ``YAMP.Parser.FAIL`` to indicate that the syntax isn't complete to form this feature. Or it return s a new object from the current class. That means this class will both be used to parse the syntax and generate it.
+
+# 🧩Parsing
+
+The implementation may look like this for our example:
+```ts
+class RefrencePoint extends YAMP.SingleLineParser {
+  this.#id: string;
+
+  constructor(id) {
+    super(); // Js bullshit
+    this.#id = id;
+  }
+
+  static parse(line: string, all_lines: Array<string>, line_idx: number, CHAR_MAP: CharMap, char_map_line: number, char_map_idx: number, ast: ast, parsers: parsers, options: options) {
+    if(!line.includes('>')) return Parser.FAIL; // We can't parse any lines that don't have the required characters
+
+    let start_idx = 0;
+    while(input.charAt(start_idx) === " ") { // Count the amount of leading whitespace
+      start_idx++;
+    }  
+
+    if(input.charAt(start_idx) !== "!" || input.charAt(start_idx + 1) !== ">") return Parser.Fail; // Detect the right syntax
+
+    let id = input.slice(start_idx + 3); // 3 since we also have to ignore the space
+
+    return new RefrencePoint(id);
+  } 
+}
+```
+
+Now we're succesfully parsing a line of text, checking if it contains our syntax and returning an object of our class for the custom syntax. From now on we'll call this object from any class an "AST node".
+
+# ⚙️Generating
+We've gor parsing working but that doesn't mean our syntax is generating. To generate our syntax, we can implement a (non static) ``generate(options)`` method. It also comes with the parameter <ins>options</ins> which is a refrence to the options object. You can add any custom keys here. 
+
+Each node must have this method implemented and the method should return a string.
+
+For our example that would be:
+```ts
+class RefrencePoint extends YAMP.SingleLineParser {
+  this.#id: string;
+
+  constructor(id) {
+    super(); // Js bullshit
+    this.#id = id;
+  }
+
+  ...
+
+  generate(options) {
+    return `<span id="${this.#id}"></span>`;
+  }
+}
+```
+
+# 🚫Escaping characters
+In our syntax we'd also like to be able to just write a normal ``!>`` sequence. This cna be done by allowing both characters to be escaped so people can write ``\!>``, ``!\>`` or ``\!\>`` which all turn into ``!>``
+
+To register an escape character we can use the ``static register_escape_chars() {}`` method you've seen before. This will result in our code looking like this:
+```ts
+class RefrencePoint extends YAMP.SingleLineParser {
+  this.#id: string;
+
+  ...
+
+  static register_escape_chars() {
+    return ">!"; // No need to put them in the right order
+  }
+}
+```
+
+# 🗺️Char Maps
+Now the last thing we have to do is update the charmap according to our changes. Our syntax should be completely removed from the Char Map since we aren't producing any resulting characters in the html. 
+
+To do this we can interact with the provided ``CHAR_MAP`` argument. Please refer to [Handeling Charmaps](https://github.com/TheBlackSwitch/yamp/wiki/Handeling-Charmaps) for more information.
+
+This means our code would look something like this:
+```ts
+class RefrencePoint extends YAMP.SingleLineParser {
+
+  ...
+
+  static parse(line: string, all_lines: Array<string>, line_idx: number, CHAR_MAP: CharMap, char_map_line: number, char_map_idx: number, ast: ast, parsers: parsers, options: options) {
+    if(!line.includes('>')) return Parser.FAIL; // We can't parse any lines that don't have the required characters
+
+    let start_idx = 0;
+    while(input.charAt(start_idx) === " ") { // Count the amount of leading whitespace
+      start_idx++;
+    }  
+
+    if(input.charAt(start_idx) !== "!" || input.charAt(start_idx + 1) !== ">") return Parser.Fail; // Detect the right syntax
+    
+    // 3 since we also have to ignore the space
+    CHAR_MAP.discard_immediately(char_map_line, 0, char_map_idx + start_idx + 3);
+    let id = input.slice(start_idx + 3); 
+
+    return new RefrencePoint(id);
+  } 
+}
+```
+
