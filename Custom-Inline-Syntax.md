@@ -1,3 +1,4 @@
+![Logo](https://github.com/TheBlackSwitch/yamp/blob/main/ASSETS/logo_long.png)
 This page will learn you how you can implement your own custom markdown-like syntax.
 
 To make it easier to understand, we'll use a small example. Let's say we want to use the syntax `` \ `` to implement a line break. For example something like ``Hello world \ Lorem ipsum`` would turn into ``Hello world <br> Lorem ipsum``.
