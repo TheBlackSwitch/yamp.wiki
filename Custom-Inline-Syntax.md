@@ -8,7 +8,7 @@ To make it easier to understand, we'll use a small example. Let's say we want to
 - [Modifiers](#modifiers)
 - [Implementing the syntax](#implementing-the-syntax)
 - [Escaping Characters](#escaping-characters)
-- [Char Maps](#char-maps)
+- [Char Maps](#%EF%B8%8Fchar-maps)
 
 # 📝Creating the class
 To implement your syntax, start by extending the class ``YAMP.InlineParser``.
@@ -42,7 +42,7 @@ This method will be used to implement our actual syntax. Let's take a look at al
 
 Now to implement our syntax, we can't simply return a modified string since then our next parser doesn't have the raw input anymore. This also introduces some problems with aligning characters in the char map. That's why we should return an array of modifiers instead. Don't worry, it's not as complicated as you might think. 
 
-# ⚙️Modifiers
+# 🔨Modifiers
 These 3 types of modifiers you can use:
 
 ### Insert
