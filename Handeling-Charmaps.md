@@ -5,6 +5,9 @@ Most parse functions come with a refrence to the main ``CharMap`` object. You ca
 
 # 📄Table of contents
 - [Char map data structure](#char-map-data-structure)
+- [Parameters](#%EF%B8%8Fparameters)
+- [Methods](#methods)
+- [Example](#%EF%B8%8Fexample)
 
 # 📦Char map data structure
 Internally, the charmap is first stored as a width map. This map holds the width of each character. 
