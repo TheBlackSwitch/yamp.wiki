@@ -312,6 +312,7 @@ class Collapsible extends YAMP.MultilineParser {
     return out;
   }
 }
+```
 
 # ®️Registering escape chars
 That'll look like this
@@ -327,7 +328,6 @@ class Collapsible extends YAMP.MultilineParser {
 
 # ✅Done!
 Voila we're finally done. This is our finished code:
-```ts
 ```ts
 class Collapsible extends YAMP.MultilineParser {
   #summary: string;
