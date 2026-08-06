@@ -81,7 +81,7 @@ class RefrencePoint extends YAMP.SingleLineParser {
 }
 ```
 
-Now we're succesfully parsing a line of text, checking if it contains our syntax and returning an object of our class for the custom syntax. From now on we'll call this object from any class an "AST node".
+Now we're succesfully parsing a line of text, checking if it contains our syntax and returning an object of our class for the custom syntax. From now on **we'll call** this object from any class an **"AST node" or a "Node object"**.
 
 > [!TIP]
 > You may have seen the usage of ``YAMP.StringHelper`` please refer to the [String Utilities Page](https://github.com/TheBlackSwitch/yamp/wiki/String-Utilities) for more information about this class.
