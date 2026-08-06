@@ -7,7 +7,7 @@ To make it easier to understand, we'll use a small example. Let's say we want to
 - [Creating the class](#creating-the-class)
 - [Modifiers](#modifiers)
 - [Implementing the syntax](#implementing-the-syntax)
-- [Escaping Characters](#escaping-characters)
+- [Registering Escapable Characters](#%EF%B8%8Fregistering-escapable-characters)
 - [Char Maps](#%EF%B8%8Fchar-maps)
 
 # 📝Creating the class
@@ -120,7 +120,7 @@ class LineBreak extends YAMP.InlineParser {
 }
 ```
 
-# 🚫Escaping characters
+# ®️Registering Escapable Characters
 In our syntax we'd also like to be able to just write a normal ``\`` this can be done by allowing the backsash to be escaped so people can write ``\\`` which turns into ``\``.
 
 To register an escape character we can use the ``static register_escape_chars() {}`` method you've seen before. This will result in our code looking like this:
