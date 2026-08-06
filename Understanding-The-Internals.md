@@ -6,7 +6,7 @@
 >
 > Anyways everything else ranging from the code all the way to the other documentation, is still written by me :)
 
-# :gear: Understanding the Internals
+# ⚙️Understanding the Internals
 
 This page explains some of the internal systems that make YAMP work. It explains how the different parts of YAMP fit together and work behind the scenes. This page is designed for people that are interested in the inner workings of the parser or want a deeper understanding of the processing.
 
@@ -47,7 +47,7 @@ First an AST is created. Only after that is each node converted to HTML.
 
 This makes it possible for things like multiline syntax and nested inline syntax to keep their own state without having to deal with already-generated HTML.
 
-# :chart_with_upwards_trend: Class inheritance
+# 📈Class inheritance
 
 ```text
                            Parser
@@ -68,7 +68,7 @@ Next we have the ``SingleLineParser`` which implements the main ``parse`` method
 
 The ``MultilineParser`` is an extension of the ``SingleLineParser`` this one implements an ``extend`` method, a ``try_extend`` helper method and the ``parse_single_line`` method
 
-# :closed_book: Single line parsing
+# 📕Single line parsing
 
 Every enabled `SingleLineParser` is sorted by their `PRIORITY`.
 
@@ -89,7 +89,7 @@ The first parser that successfully parses the line wins.
 
 The normal text parser, `Paragraph`, is used as the fallback when no other parser accepts the line.
 
-# :books: Multiline parsing
+# 📚Multiline parsing
 
 Multiline syntax uses the same parser system instead of having a completely separate parser.
 
@@ -117,7 +117,7 @@ This means the AST node itself stores the state required while the main parser d
 
 For example, a code block can keep track of its contents without the main parser needing to know anything about how a code block works.
 
-# ✏️ Inline parsing
+# ✏️Inline parsing
 
 The parse method of an ``InlineParser`` isn't called by the main parser. Instead it's a sub method of the ``SingleLineParser`` which can customize on what parts of text inline parsers may work.
 
@@ -156,7 +156,7 @@ This is important because changing something near the end of a string does not c
 
 The modifier also knows whether the corresponding change should modify the CharMap. This keeps the string transformation and the source-to-HTML mapping separate.
 
-# 🗺️ The CharMap has two forms
+# 🗺️Charmap data structure
 
 The CharMap starts as a width map.
 
@@ -178,7 +178,7 @@ Only after parsing and HTML generation are finished is the width map converted i
 This is also why the CharMap is passed around during parsing instead of being generated afterwards. Parsers already know which source characters they consume.
 
 
-# ⏳ The CharMap queue
+# ⏳CharMap queue
 
 Sometimes a parser starts modifying the CharMap before it knows whether it will actually succeed.
 
@@ -214,7 +214,7 @@ The main parser calls `cancel_que()` before trying another parser, so failed par
 
 This is especially useful for syntax where the parser needs to inspect more input before it can be certain that the syntax is valid.
 
-# 💾 Caching
+# 💾Caching
 
 YAMP caches the result of previous parsing operations.
 
@@ -281,7 +281,7 @@ This is why the cache keeps track of which lines belong to the same node.
 
 The CharMap is cached separately from the AST output. This allows both parsing work and mapping work to be reused.
 
-# :gear: AST nodes and HTML
+# ⚙️AST nodes and HTML
 
 AST nodes contain the information needed to generate their HTML later.
 
@@ -309,7 +309,7 @@ It means the parser can freely work with Markdown indices while `generate()` can
 
 The CharMap is what connects these two representations.
 
-# 🧹 HTML finalization
+# 🧹HTML finalization
 
 `EscapeIncompleteHtml` is implemented as an `InlineParser`, even though it may look more like a final cleanup step.
 
@@ -328,7 +328,7 @@ It does not try to implement a complete HTML parser. It only needs enough inform
 
 This also explains why disabling the HTML finalizer can cause problems with the CharMap.
 
-# ⚙️ Why these systems are separate
+# ⚙️Separation
 
 Most of the internal complexity in YAMP comes from having to satisfy several requirements at once:
 
