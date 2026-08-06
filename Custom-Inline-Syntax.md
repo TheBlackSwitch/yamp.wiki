@@ -43,7 +43,7 @@ This method will be used to implement our actual syntax. Let's take a look at al
 Now to implement our syntax, we can't simply return a modified string since then our next parser doesn't have the raw input anymore. This also introduces some problems with aligning characters in the char map. That's why we should return an array of modifiers instead. Don't worry, it's not as complicated as you might think. 
 
 # 🔨Modifiers
-These 3 types of modifiers you can use:
+There are 3 types of modifiers you can use:
 
 ### Insert
 ```ts
@@ -94,6 +94,7 @@ class LineBreak extends YAMP.InlineParser {
   static parse(input: string, CHAR_MAP: CharMap, char_map_line: number, char_map_idx: number, options: options): Array<YAMP.InlineModifier> {
      for(let i = 0; i < input.length; i++) { // Loop through all characters in the string
         if(input.charAt(i) === "\\" && input.charAt(i - 1) === " " && input.charAt(i + 1) === " ") { // Check for a backslash with spaces before and after
+          i++; // Skip the space, just small optimization
         }
      }
   }
@@ -108,7 +109,9 @@ class LineBreak extends YAMP.InlineParser {
      let modifiers = [];
 
      for(let i = 0; i < input.length; i++) { // Loop through all characters in the string
-        if(input.charAt(i) === "\\" && input.charAt(i - 1) === " " && input.charAt(i + 1) === " ") { // Check for a backslash with spaces before and after     modifiers.push(YAMP.InlineModifier.new_replace(i - 1, 3, '<br>'));
+        if(input.charAt(i) === "\\" && input.charAt(i - 1) === " " && input.charAt(i + 1) === " ") { // Check for a backslash with spaces before and after     
+          modifiers.push(YAMP.InlineModifier.new_replace(i - 1, 3, '<br>'));
+          i++; // Skip the space, just small optimization
         }
      }
 
@@ -142,8 +145,10 @@ class LineBreak extends YAMP.InlineParser {
      let modifiers = [];
 
      for(let i = 0; i < input.length; i++) { // Loop through all characters in the string
-        if(input.charAt(i) === "\\" && input.charAt(i - 1) === " " && input.charAt(i + 1) === " ") { // Check for a backslash with spaces before and after     modifiers.push(YAMP.InlineModifier.new_replace(i - 1, 3, '<br>'));
+        if(input.charAt(i) === "\\" && input.charAt(i - 1) === " " && input.charAt(i + 1) === " ") { // Check for a backslash with spaces before and after     
+          modifiers.push(YAMP.InlineModifier.new_replace(i - 1, 3, '<br>'));
           CHAR_MAP.discard_immediately(char_map_line, char_map_idx + i - 1, 3);
+          i++; // Skip the space, just small optimization
         }
      }
 
@@ -163,6 +168,7 @@ class LineBreak extends YAMP.InlineParser {
      for(let i = 0; i < input.length; i++) { // Loop through all characters in the string
         if(input.charAt(i) === "\\" && input.charAt(i - 1) === " " && input.charAt(i + 1) === " ") { // Check for a backslash with spaces before and after
           modifiers.push(YAMP.InlineModifier.new_replace(i - 1, 3, '<br>', true));
+          i++; // Skip the space, just small optimization
         }
      }
 
