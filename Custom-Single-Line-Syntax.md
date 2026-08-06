@@ -10,6 +10,7 @@ To make it easier to understand, we'll use a small example. Let's say we want to
 - [Generating](#%EF%B8%8Fgenerating)
 - [Escaping Characters](#escaping-characters)
 - [Char Maps](#%EF%B8%8Fchar-maps)
+- [Inline Parsing]()
 
 
 # 📝Creating the class
@@ -82,7 +83,7 @@ class RefrencePoint extends YAMP.SingleLineParser {
 
 Now we're succesfully parsing a line of text, checking if it contains our syntax and returning an object of our class for the custom syntax. From now on we'll call this object from any class an "AST node".
 
-> [!INFO]
+> [!TIP]
 > You may have seen the usage of ``YAMP.StringHelper`` please refer to the [String Utilities Page](https://github.com/TheBlackSwitch/yamp/wiki/String-Utilities) for more information about this class.
 
 # ⚙️Generating
@@ -108,7 +109,7 @@ class RefrencePoint extends YAMP.SingleLineParser {
 }
 ```
 
-# 🚫Escaping characters
+# ®️Registering Escapable Characters
 In our syntax we'd also like to be able to just write a normal ``!>`` sequence. This can be done by allowing both characters to be escaped so people can write ``\!>``, ``!\>`` or ``\!\>`` which all turn into ``!>``
 
 To register an escape character we can use the ``static register_escape_chars() {}`` method you've seen before. This will result in our code looking like this:
@@ -162,13 +163,38 @@ Inline parsing isn't done automatically. This is not possible because there are 
 static parse_inline(text: string, CHAR_MAP: CharMap, char_map_line: number, char_map_idx: number, parsers: parsers, options: options): string {}
 ```
 
-This method takes all required data and processes the input string with all inline parsers.
+This method takes all required data, and processes the input string with all inline parsers and returns a modified string. This method will also escape the text with all registered escapable characters.
+
+> [!WARNING]
+> This method will return fully parsed html, that means that the index of the charaters **does not** align with the charmap anymore. Thus it's not a good idea to apply any more modifications to this string.
 
 **Arguments**:
 - <ins>text</ins>: This is the text that should be modified
 - <ins>CHAR_MAP</ins>: A refrence to the main CharMap object.
 - <ins>char_map_line</ins>: This is the index of the current line in the charmap and is required to make sure you're editing the correct part of the charmap.
-- <ins>This is the index offset of the first character of your input string within the char map. If you're only passing a part of the string, make sure to adjust this offset accordingly. Take a look at [Handeling Charmaps](https://github.com/TheBlackSwitch/yamp/wiki/Handeling-Charmaps) for more information.
+- <ins>char_map_idx</ins>: This is the index offset of the first character of your input string within the char map. If you're only passing a part of the string, make sure to adjust this offset accordingly. Take a look at [Handeling Charmaps](https://github.com/TheBlackSwitch/yamp/wiki/Handeling-Charmaps) for more information.
 - <ins>parsers</ins>: An array of all enabled parsers
 - <ins>options</ins>: A refrence to the main options object. This is needed so inline parsers can also access the options.
+
+**Return**
+- **string**: the modified output string from all inline parsers.
+
+# 🚫Escaping characters
+Much like inline parsing, escaping characters also isn't done automatically. If you want the characters in your string to be escaped but don't want any inline parsers to touch it, you can use this method:
+```ts
+static escape_text(text: string, CHAR_MAP: CharMap, char_map_line: number, char_map_idx: number, parsers: parsers)
+```
+
+It works much the same as ``parse_inline``, returning the modified string.
+
+> [!WARNING]
+> This method will remove characters from the output string, that means that the index of the charaters **does not** align with the charmap anymore. Thus it's not a good idea to apply any more modifications to this string.
+
+**Arguments**:
+- <ins>text</ins>: This is the text that should be modified
+- <ins>CHAR_MAP</ins>: A refrence to the main CharMap object.
+- <ins>char_map_line</ins>: This is the index of the current line in the charmap and is required to make sure you're editing the correct part of the charmap.
+- <ins>char_map_idx</ins>: This is the index offset of the first character of your input string within the char map. If you're only passing a part of the string, make sure to adjust this offset accordingly. Take a look at [Handeling Charmaps](https://github.com/TheBlackSwitch/yamp/wiki/Handeling-Charmaps) for more information.
+- <ins>parsers</ins>: An array of all enabled parsers
+
 
