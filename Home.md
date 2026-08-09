@@ -2,8 +2,6 @@
 Welcome to the documentation!<br>
 **Here you'll find refrences and examples on how to interact with the library.** Let's get started!
 
-# This wiki is currently WIP
-
 # 🖥️ Installation
 
 There are 3 install methods available. Pick the one that suits you the best.
