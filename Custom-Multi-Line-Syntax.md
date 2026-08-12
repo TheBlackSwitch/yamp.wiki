@@ -32,6 +32,7 @@ class Collapsible extends YAMP.MultilineParser {
 
 Ontop of all methods from the SingleLineParser, there is one more method we can override:
 - The (non static) method ``extend(...any_paramenters)``. More on that later
+- The (non static) method ``finish()``. More on that later
 
 # 🥇Parsing the first line
 Now we can start by parsing the first ``<This is expandable>`` just like you would do for a SingleLineParser.
@@ -117,6 +118,7 @@ We'd also like to be able to add any other single line syntax inside of our coll
 ```ts
 static parse_ast(lines: Array<string>, CHAR_MAP: CharMap, char_map_line: number, char_map_indices: Array<number> | number, parsers: parsers, options: options, allow_self = true): ast {}
 ```
+This method will parse a set of lines and turn it into an AST (array of nodes)
 
 Let's break down it's arguments:
 - <ins>lines</ins>: An array of all lines we'd like to parse
