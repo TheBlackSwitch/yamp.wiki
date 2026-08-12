@@ -51,11 +51,12 @@ This method is used to modify the global options. Once called, it will keep thos
     YAMP.Table,
     YAMP.EscapeIncompleteHtml
   ],
-  "disable_paragraph_elements": true, // Whether to disable the generation of paragraph elements
+  "disable_paragraph_elements": false, // Whether to disable the generation of paragraph elements
   "enable_trailing_linebreaks": true, // Put a linebreak at the end of each line
   "literal_mid_word_underscores": true, // Stop parsing underscores in the middle of a word (only used for UnderscoreEmphasis)
   "add_zero_width_space_for_cursor_positions": true, // Place a zero width space for example on new lines so you're able to detect a cursor position
-  "finalize_spaces": true // Replace any spaces with &nbsp;
+  "finalize_spaces": true, // Replace any spaces with &nbsp;
+  "debug": false // Enable debug logging in the console
 }
 ```
 
