@@ -1,6 +1,8 @@
 > [!WARNING]
 > AI is used for some parts of this documentation page specifically. I wanted to try out using AI for documentation as this could be extremely useful.
 >
+> I know some of you have strong feelings about AI so I'll always leave a notice if I've used AI anywhere.
+>
 > I decided to use AI for this because I was running low on time and I believe I'm not harming anybody using this. After all, writing documentation has no creative or expressional intent.<br>
 > If you feel differently about this. Feel free to contact me through a github issue and provide me with some good arguments against it.
 >
