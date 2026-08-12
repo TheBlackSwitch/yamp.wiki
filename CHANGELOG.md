@@ -7,3 +7,4 @@
 ### Bug fixes
 - Block quotes didn't parse propperly when a node with higher priority generated first.
 - Block quotes didn't parse propperly when no next line was present
+- Fixed an issue where multiline nodes didn't get re-parsed when a line behind it changed
