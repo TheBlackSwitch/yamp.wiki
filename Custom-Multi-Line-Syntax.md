@@ -115,23 +115,20 @@ class Collapsible extends YAMP.MultilineParser {
 # 🧩Parsing Single lines
 We'd also like to be able to add any other single line syntax inside of our collapsed blocks. This means we'll need to implement a sub-ast inside of our node. Luckly we can use the method 
 ```ts
-static parse_single_line(line: string, lines: Array<string>, line_idx: number, CHAR_MAP: CharMap, char_map_line: number, char_map_idx: number, ast: ast, parsers: parsers, options: options, allow_self = false): parser_extend | ast_node {}
+static parse_ast(lines: Array<string>, CHAR_MAP: CharMap, char_map_line: number, char_map_indices: Array<number> | number, parsers: parsers, options: options, allow_self = true): ast {}
 ```
 
 Let's break down it's arguments:
-- <ins>line</ins>: the current line to be parsed
-- <ins>lines</ins>: a list of all lines within this sub ast
-- <ins>line_idx</ins>: the index of the current line within the lines array
+- <ins>lines</ins>: An array of all lines we'd like to parse
 - <ins>CHAR_MAP</ins>: a refrence to the main CharMap object
 - <ins>char_map_line</ins>: the index of the current line in the charmap and is required to make sure you're editing the correct part of the charmap.
-- <ins>char_map_idx</ins>: This is the index offset of the first character of your input string within the char map. If you're only passing a part of the string, make sure to adjust this offset accordingly. Take a look at [Handeling Charmaps](https://github.com/TheBlackSwitch/yamp/wiki/Handeling-Charmaps) for more information.
-- <ins>ast</ins>: a refrence to our locally stored AST (which is just an array of node objects)
+- <ins>char_map_indices</ins>: This is an array containing the ``char_map_idx`` for each line. You can also specify a single number to use for every line. Take a look at [Handeling Charmaps](https://github.com/TheBlackSwitch/yamp/wiki/Handeling-Charmaps) for more information.
 - <ins>parsers</ins>: a list of all enabled parsers
 - <ins>options</ins>: a refrence to the main options object
 - <ins>allow_self</ins>: whether to allow parsing our own class within our sub ast. For example block quotes have this set to true since you can put blockquotes inside blockquotes.
 
-Since we need to pass a list of all lines within the sub-ast, we have parse the ast after we know that our node can't be extended any more. For now let's start by making a method to parse our ast
-
+As you can see we need to have all lines available before we can start parsing. Luckly we can override the (non static) method ``finish()``. This method gets called after this node cannot be extended anymore (and thus when we have all lines).
+ 
 ```ts
 class Collapsible extends YAMP.MultilineParser {
   #summary: string;
@@ -146,14 +143,8 @@ class Collapsible extends YAMP.MultilineParser {
     this.#lines.push(line);
   }
 
-  parse_ast() {
-    this.#ast = [];
-        for(const [idx, line] of this.#lines.entries()) {
-            let ast_node = Collapsible.parse_single_line(line, this.#lines, idx, CHAR_MAP ??, char_map_line ??, char_map_idx ??, this.#ast, parsers ??, options ??, false /* don't allow ourselves */);
-            if(ast_ast_node !== Parser.EXTEND) {
-                this.#ast.push(ast_node);
-            }
-        }
+  finish() {
+     this.#ast = static parse_ast(this.#lines, CHAR_MAP ??, char_map_line ??, char_map_indices ??, parsers ??, options ??);
   }
 
   ...
@@ -161,7 +152,7 @@ class Collapsible extends YAMP.MultilineParser {
 }
 ```
 
-As you can see, we're missing quite a few arguments. The only way to get them is to store them from our parse function so let's do that.
+As you can see however, we're missing quite a few arguments. The only way to get them is to store them from our parse function so let's do that.
 
 ```ts
 class Collapsible extends YAMP.MultilineParser {
@@ -171,114 +162,39 @@ class Collapsible extends YAMP.MultilineParser {
   #options: options;
   #ast: ast = [];
   CHAR_MAP: CharMap;
-  char_map_idx: number;
-  char_map_line: number;
+  char_map_indices: array<number> = [];   // The offset introduced by us cutting off the ``| `` syntax
+  char_map_line: number;  // The idx of the first line within the charmap
 
-  constructor(summary: string, CHAR_MAP: CharMap, char_map_line: number, char_map_idx: number, parsers: parsers, options: options) {
+  constructor(summary: string, CHAR_MAP: CharMap, char_map_line: number, parsers: parsers, options: options) {
     this.#summary = summary;
     this.#parsers = parsers;
     this.#options = options;
     this.CHAR_MAP = CHAR_MAP;
-    this.char_map_idx = char_map_idx;
     this.char_map_line = char_map_line;
   }
 
-  extend(line) {
+  extend(line, char_map_idx) {
     this.#lines.push(line);
+    this.char_map_indices.push(char_map_idx)
   }
 
-  parse_ast() {
-    this.#ast = [];
-        for(const [idx, line] of this.#lines.entries()) {
-            let ast_node = Collapsible.parse_single_line(line, this.#lines, idx, this.CHAR_MAP, this.char_map_line + idx, this.char_map_idx, this.#ast, this.#parsers, this.#options, false /* don't allow ourselves */);
-            if(ast_ast_node !== Parser.EXTEND) {
-                this.#ast.push(ast_node);
-            }
-        }
+  finish() {
+     this.#ast = static parse_ast(this.#lines, this.CHAR_MAP, this.char_map_line, this.char_map_indices, this.#parsers, this.#options);
   }
-
-  static parse(line: string, all_lines: Array<string>, line_idx: number, CHAR_MAP: CharMap, char_map_line: number, char_map_idx: number, ast: ast, parsers: parsers, options: options): parser_fail | parser_extend | ast_node | null {
-    ...
-
-    let new_charmap_idx = char_map_idx + 2; // one for the `|` and one for the ` `
-
-    return new Collapsible(summary, CHAR_MAP, char_map_line, new_charmap_idx, parsers, options);
-  }
-}
-```
-
-Okay now that's out of the way we can start to implement the actual ast parsing when we're certain that we've got all lines. We'll do this by looking at the next line.
-
-```ts
-class Collapsible extends YAMP.MultilineParser {
-  #summary: string;
-  #lines = [];
-  #parsers: parsers = [];
-  #options: options;
-  #ast: ast = [];
-  CHAR_MAP: CharMap;
-  char_map_idx: number;
-  char_map_line: number;
-
-  constructor(summary: string, next_line: string, CHAR_MAP: CharMap, char_map_line: number, char_map_idx: number, parsers: parsers, options: options) {
-    this.#summary = summary;
-    this.#parsers = parsers;
-    this.#options = options;
-    this.CHAR_MAP = CHAR_MAP;
-    this.char_map_idx = char_map_idx;
-    this.char_map_line = char_map_line;
-    if(next_line === null) this.parse_ast();
-  }
-
-  extend(line: string, next_line: string | null) {
-    this.#lines.push(line);
-    if(next_line === null) this.parse_ast(); // If there is no next line, parse the ast
-  }
-
-  ...
-
+  
   static parse(line: string, all_lines: Array<string>, line_idx: number, CHAR_MAP: CharMap, char_map_line: number, char_map_idx: number, ast: ast, parsers: parsers, options: options): parser_fail | parser_extend | ast_node | null {
     if(input.charAt(0) === "|" && input.charAt(1) === " ") { // check for the `| ` syntax 
       let line = input.slice(2); // Account for the space too
-      let possible_next_line = all_lines[line_idx + 1];
-      let next_line = possible_next_line ? possible_next_line : null;
-
-      if(this.try_extend(ast, line, next_line)) {
+      let new_charmap_idx = char_map_idx + 2; // one for the `|` and one for the ` `
+      if(this.try_extend(ast, line, new_charmap_idx)) {
         return YAMP.Parser.Extend;
       }
-
-      this.check_ast_parsing(ast);
       return YAMP.Parser.Fail;
     }
 
-    if(input.charAt(0) !== "<" || input.charAt(input.length - 2 /* the last character is always a newline */) !== ">") {
-      this.check_ast_parsing(ast);
-      return YAMP.Parser.FAIL;
-    }
+    ...
 
-    // remove the < and > from the charmap as they aren't in the output html
-    CHAR_MAP.discard_immediately(char_map_line, char_map_idx, 1);
-    CHAR_MAP.discard_immediately(char_map_line, char_map_idx + input.length - 2, 1);
-    
-    // Collect the actual summary text
-    let summary = input.splice(1, input.length - 3);
-
-    // Apply inline parsers to the summary text so we can also bold it
-    summary = this.parse_inline(summary, CHAR_MAP, char_map_line, char_map_idx + 1, parsers, options);
-
-    let new_charmap_idx = char_map_idx + 2; // one for the `|` and one for the ` `
-    let possible_next_line = all_lines[line_idx + 1];
-    let next_line = possible_next_line ? possible_next_line : null;
-
-    return new Collapsible(summary, next_line, CHAR_MAP, char_map_line, new_charmap_idx, parsers, options);
-  }
-
-  // check if the previous node is a Collapsible and parse it's ast. We'll call this when we detect a parsing fail.
-  static check_ast_parsing(ast: ast) {
-    let prev_ast_node = ast[ast.length - 1];
-    if(prev_ast_node instanceof BlockQuote) {
-      prev_ast_node.parse_ast();
-    }
+    return new Collapsible(summary, CHAR_MAP, char_map_line, parsers, options);
   }
 }
 ```
@@ -305,7 +221,6 @@ class Collapsible extends YAMP.MultilineParser {
     let out = "<details>";
     out += `<summary>${this.#summary}</summary>`;
     for(const ast_node of this.#ast) {
-      if(IsTypeOf.cachedAstNode(ast_node)) continue;
       out+=`${ast_node.generate(options)}`;
     }
     out += "</details>";
@@ -330,58 +245,43 @@ class Collapsible extends YAMP.MultilineParser {
 Voila we're finally done. This is our finished code:
 ```ts
 class Collapsible extends YAMP.MultilineParser {
-  #summary: string;
+   #summary: string;
   #lines = [];
   #parsers: parsers = [];
   #options: options;
   #ast: ast = [];
   CHAR_MAP: CharMap;
-  char_map_idx: number;
-  char_map_line: number;
+  char_map_indices: array<number> = [];   // The offset introduced by us cutting off the ``| `` syntax
+  char_map_line: number;  // The idx of the first line within the charmap
 
-  constructor(summary: string, next_line: string, CHAR_MAP: CharMap, char_map_line: number, char_map_idx: number, parsers: parsers, options: options) {
+  constructor(summary: string, CHAR_MAP: CharMap, char_map_line: number, parsers: parsers, options: options) {
     this.#summary = summary;
     this.#parsers = parsers;
     this.#options = options;
     this.CHAR_MAP = CHAR_MAP;
-    this.char_map_idx = char_map_idx;
     this.char_map_line = char_map_line;
-    if(next_line === null) this.parse_ast();
   }
 
-  extend(line: string, next_line: string | null) {
+  extend(line, char_map_idx) {
     this.#lines.push(line);
-    if(next_line === null) this.parse_ast(); // If there is no next line, parse the ast
+    this.char_map_indices.push(char_map_idx)
   }
 
-  parse_ast() {
-    this.#ast = [];
-        for(const [idx, line] of this.#lines.entries()) {
-            let ast_node = Collapsible.parse_single_line(line, this.#lines, idx, this.CHAR_MAP, this.char_map_line + idx, this.char_map_idx, this.#ast, this.#parsers, this.#options, false /* don't allow ourselves */);
-            if(ast_ast_node !== Parser.EXTEND) {
-                this.#ast.push(ast_node);
-            }
-        }
+  finish() {
+     this.#ast = static parse_ast(this.#lines, this.CHAR_MAP, this.char_map_line, this.char_map_indices, this.#parsers, this.#options);
   }
-
+  
   static parse(line: string, all_lines: Array<string>, line_idx: number, CHAR_MAP: CharMap, char_map_line: number, char_map_idx: number, ast: ast, parsers: parsers, options: options): parser_fail | parser_extend | ast_node | null {
     if(input.charAt(0) === "|" && input.charAt(1) === " ") { // check for the `| ` syntax 
       let line = input.slice(2); // Account for the space too
-      let possible_next_line = all_lines[line_idx + 1];
-      let next_line = possible_next_line ? possible_next_line : null;
-
-      if(this.try_extend(ast, line, next_line)) {
+      let new_charmap_idx = char_map_idx + 2; // one for the `|` and one for the ` `
+      if(this.try_extend(ast, line, new_charmap_idx)) {
         return YAMP.Parser.Extend;
       }
-
-      this.check_ast_parsing(ast);
       return YAMP.Parser.Fail;
     }
 
-    if(input.charAt(0) !== "<" || input.charAt(input.length - 2 /* the last character is always a newline */) !== ">") {
-      this.check_ast_parsing(ast);
-      return YAMP.Parser.FAIL;
-    }
+    if(input.charAt(0) !== "<" || input.charAt(input.length - 2 /* the last character is always a newline */) !== ">") return YAMP.Parser.FAIL;
 
     // remove the < and > from the charmap as they aren't in the output html
     CHAR_MAP.discard_immediately(char_map_line, char_map_idx, 1);
@@ -393,26 +293,13 @@ class Collapsible extends YAMP.MultilineParser {
     // Apply inline parsers to the summary text so we can also bold it
     summary = this.parse_inline(summary, CHAR_MAP, char_map_line, char_map_idx + 1, parsers, options);
 
-    let new_charmap_idx = char_map_idx + 2; // one for the `|` and one for the ` `
-    let possible_next_line = all_lines[line_idx + 1];
-    let next_line = possible_next_line ? possible_next_line : null;
-
-    return new Collapsible(summary, next_line, CHAR_MAP, char_map_line, new_charmap_idx, parsers, options);
+    return new Collapsible(summary, CHAR_MAP, char_map_line, parsers, options);
   }
 
-  // check if the previous node is a Collapsible and parse it's ast. We'll call this when we detect a parsing fail.
-  static check_ast_parsing(ast: ast) {
-    let prev_ast_node = ast[ast.length - 1];
-    if(prev_ast_node instanceof BlockQuote) {
-      prev_ast_node.parse_ast();
-    }
-  }
-  
   generate(options) {
     let out = "<details>";
     out += `<summary>${this.#summary}</summary>`;
     for(const ast_node of this.#ast) {
-      if(IsTypeOf.cachedAstNode(ast_node)) continue;
       out+=`${ast_node.generate(options)}`;
     }
     out += "</details>";
@@ -426,4 +313,4 @@ class Collapsible extends YAMP.MultilineParser {
 ```
 
 > [!TIP]
-> If you'd like more examples, go take a look in the ``src/syntax`` folder of this repo. All yamp's syntax is also implemented like this.
+> If you'd like more examples, go take a look in the ``src/syntax`` folder of this repo. All yamp's syntax (for example the blockquote) is also implemented like this.
