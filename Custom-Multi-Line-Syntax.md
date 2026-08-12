@@ -124,7 +124,7 @@ Let's break down it's arguments:
 - <ins>lines</ins>: An array of all lines we'd like to parse
 - <ins>CHAR_MAP</ins>: a refrence to the main CharMap object
 - <ins>char_map_line</ins>: the index of the current line in the charmap and is required to make sure you're editing the correct part of the charmap.
-- <ins>char_map_indices</ins>: This is an array containing the ``char_map_idx`` for each line. You can also specify a single number to use for every line. Take a look at [Handeling Charmaps](https://github.com/TheBlackSwitch/yamp/wiki/Handeling-Charmaps) for more information.
+- <ins>char_map_indices</ins>: This is an array containing the ``char_map_idx`` for each line. Take a look at [Handeling Charmaps](https://github.com/TheBlackSwitch/yamp/wiki/Handeling-Charmaps) for more information.
 - <ins>parsers</ins>: a list of all enabled parsers
 - <ins>options</ins>: a refrence to the main options object
 - <ins>allow_self</ins>: whether to allow parsing our own class within our sub ast. For example block quotes have this set to true since you can put blockquotes inside blockquotes.
@@ -134,8 +134,8 @@ As you can see we need to have all lines available before we can start parsing. 
 ```ts
 class Collapsible extends YAMP.MultilineParser {
   #summary: string;
-  #lines = [];
-  #ast = [];
+  #lines: Array<string> = [];
+  #ast: Array<ast_node> = [];
 
   constructor(summary: string) {
     this.#summary = summary;
@@ -159,10 +159,10 @@ As you can see however, we're missing quite a few arguments. The only way to get
 ```ts
 class Collapsible extends YAMP.MultilineParser {
   #summary: string;
-  #lines = [];
+  #lines: Array<string> = [];
   #parsers: parsers = [];
   #options: options;
-  #ast: ast = [];
+  #ast: Array<ast_node> = [];
   CHAR_MAP: CharMap;
   char_map_indices: array<number> = [];   // The offset introduced by us cutting off the ``| `` syntax
   char_map_line: number;  // The idx of the first line within the charmap
