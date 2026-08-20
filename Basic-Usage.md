@@ -19,8 +19,12 @@ The parse method is used to parse a markdown formatted input and return both the
 - <ins>object</ins>
   - <ins>html</ins>: **string** (the resulting html. Sanatize this!)
   - <ins>char_map</ins>: **object**
-    - <ins>absolute_map</ins>: **array<number>** (holds the exact position of each character in the markdown input)
-    - <ins>width_map</ins>: **array<number>** (holds the width of each character: 0 is a width of 1, 1 of 2 until 254. 255 means a width of 0)
+    - <ins>absolute_map</ins>: **Array<number>** (holds the exact position of each character in the markdown input.) <br>Eg: ``[0, 1, 2, 6, 7, 8]``
+    - <ins>width_map</ins>: **Array<Array<number>>** (holds the width of each character: 0 is a width of 1, 1 of 2 until 254. 255 means a width of 0.) <br>Eg ``[[0, 0, 0, 255, 255, 255, 0], [0, 0]]``
+    - <ins>line_map</ins>: **Array<Array<number>>** (similar to the absolute map but split accross their corresponding lines.) <br>Eg ``[[0, 1, 2, 6], [7, 8]]``
+
+> [!TIP]
+> ``line_map`` is available since v0.1.3
 
 # ⚙️Options 
 ```js
@@ -63,13 +67,18 @@ This method is used to modify the global options. Once called, it will keep thos
 
 
 # 🖼️Example
+In this example we display the markdown formatted equivalent of a text input directly to an ouput div. We've configured the options to only allow the specific syntax we like.
+
+
 ```js
 import * as YAMP from "https://cdn.jsdelivr.net/npm/@theblackswitch/yamp@latest/dist/main.js"
 import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify/+esm';
 
-let text_input = document.getElementById("text_input");
-let formatted_output = document.getElementById("Formatted output");
+// Find our input and output element
+const text_input = document.getElementById("text_input");
+const output_elem = document.getElementById("output_elem");
 
+// Set our options
 YAMP.set_options({
   "enabled_features": [
     YAMP.Header,
@@ -88,10 +97,13 @@ YAMP.set_options({
   "finalize_spaces": false
 });
 
+// Detect any changes from the input element and update the output render
 text_input.addEventListener('input', () => {
 
    let result = YAMP.parse(text_input.value);
-   formatted_output.innerHtml = DOMPurify.sanitize(result.html);
+
+   // Don't forget to sanitize the output for security
+   output_elem.innerHtml = DOMPurify.sanitize(result.html);
 
 });
 ```
