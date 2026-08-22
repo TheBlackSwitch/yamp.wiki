@@ -22,9 +22,11 @@ The parse method is used to parse a markdown formatted input and return both the
     - <ins>absolute_map</ins>: **Array<number>** (holds the exact position of each character in the markdown input.) <br>Eg: ``[0, 1, 2, 6, 7, 8]``
     - <ins>width_map</ins>: **Array<Array<number>>** (holds the width of each character: 0 is a width of 1, 1 of 2 until 254. 255 means a width of 0.) <br>Eg ``[[0, 0, 0, 255, 255, 255, 0], [0, 0]]``
     - <ins>line_map</ins>: **Array<Array<number>>** (similar to the absolute map but split accross their corresponding lines.) <br>Eg ``[[0, 1, 2, 6], [7, 8]]``
+    - <ins>line_idx_map</ins>: **Array<Array<number>>** (keeps track of the line index for each html character) <br>Eg ``[0, 0, 0, 0, 1, 1]``
 
 > [!TIP]
-> ``line_map`` is available since v0.1.3
+> ``line_map`` is available since v0.1.3<br>
+> ``line_idx_map`` is available since v0.1.4
 
 # ⚙️Options 
 ```js
