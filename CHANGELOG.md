@@ -1,3 +1,24 @@
+# YAMP v0.1.4 (22/08/2026)
+### New features
+- The charmap now also includes a new ``line_idx_map`` which keeps track of the line index for each html character
+
+### Bugs Fixed
+- Codeblocks caused a weird offset in the charmap
+
+<br><br>
+
+# Yamp v0.1.3 (19/08/2026)
+### New features
+- The charmap now also includes a new ``line_map`` which is similar to the absolute map but then split into their corresponding lines
+
+### Changes
+- Color syntax now only parses when their color and text part contains atleast a single character
+- code blocks are now only parsed when their last line is no more than ```
+- Links are now only parsed when their text or link part contains atleast a single character
+- Images are now only parsed when their source contains atleast a single character
+
+<br><br>
+
 # YAMP v0.1.2 (13/08/2026)
 ### New features
 - Added the "debug" option which will output debugging info to the console when parsing
@@ -5,6 +26,8 @@
 ### Bug fixes
 - A very weird and obscure bug with caching causing some parts of the markdown file to dissapear
 - Fixed the naming inside some debug messages
+
+<br><br>
 
 # YAMP v0.1.1 (12/08/2026)
 ### New features
