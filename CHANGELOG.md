@@ -11,7 +11,7 @@
 
 <br><br>
 
-# YAMP v0.1.4-v0.1.5 (22/08/2026)
+# YAMP v0.1.4 / v0.1.5 (22/08/2026)
 ### New features
 - The charmap now also includes a new ``line_idx_map`` which keeps track of the line index for each html character
 
