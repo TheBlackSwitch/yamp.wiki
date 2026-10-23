@@ -7,7 +7,9 @@ Welcome to the introduction page!<br>
 
 # 🖌️Parsing
 ```js
-YAMP.parse();
+const parser = new YAMP();
+
+parser.parse(input: string);
 ```
 
 The parse method is used to parse a markdown formatted input and return both the parsed html and a char map which maps each visible text charcter in the html back to their original markdown character.
@@ -30,10 +32,18 @@ The parse method is used to parse a markdown formatted input and return both the
 
 # ⚙️Options 
 ```js
-YAMP.set_options();
+const parser = new YAMP(<options>);
+```
+OR
+```js
+const parser = new YAMP();
+
+parser.set_options(<options>).
 ```
 
-This method is used to modify the global options. Once called, it will keep those options set until it's called again. It's not recommended to set this method every time you parse. Instead set your prefered configuration once or only when changes are needed.
+This method is used to modify the options for this parser instance. Once called, it will keep those options set until it's called again. It's not recommended to set this method every time you parse. Instead set your prefered configuration once or only when changes are needed. 
+
+When the options are omitted in the constructor. The default options are used.
 
 **Arguments**
 - <ins>options</ins>: object (The options used to determine YAMP's behaviour)
@@ -60,7 +70,7 @@ This method is used to modify the global options. Once called, it will keep thos
   "disable_paragraph_elements": false, // Whether to disable the generation of paragraph elements
   "enable_trailing_linebreaks": true, // Put a linebreak at the end of each line
   "literal_mid_word_underscores": true, // Stop parsing underscores in the middle of a word (only used for UnderscoreEmphasis)
-  "add_zero_width_space_for_cursor_positions": true, // Place a zero width space for example on new lines so you're able to detect a cursor position
+  "add_zero_width_space_for_cursor_positions": true, // Place a zero-width space for example on new lines so you're able to detect a cursor position
   "finalize_spaces": true, // Replace any spaces with &nbsp;
   "debug": false // Enable debug logging in the console
 }
@@ -73,24 +83,24 @@ In this example we display the markdown formatted equivalent of a text input dir
 
 
 ```js
-import * as YAMP from "https://cdn.jsdelivr.net/npm/@theblackswitch/yamp@latest/dist/main.js"
+import { YAMP, Header, BlockQuote, Emphasis, Strikethrough, List, Code, Link, EscapeIncompleteHtml } as YAMP from "https://cdn.jsdelivr.net/npm/@theblackswitch/yamp@latest/dist/main.js"
 import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify/+esm';
 
 // Find our input and output element
 const text_input = document.getElementById("text_input");
 const output_elem = document.getElementById("output_elem");
 
-// Set our options
-YAMP.set_options({
+// Create a YAMP parser instance with out custom options
+const parser = new YAMP({
   "enabled_features": [
-    YAMP.Header,
-    YAMP.BlockQuote,
-    YAMP.Emphasis,
-    YAMP.Strikethrough,
-    YAMP.List,
-    YAMP.Code,
-    YAMP.Link,
-    YAMP.EscapeIncompleteHtml
+    Header,
+    BlockQuote,
+    Emphasis,
+    Strikethrough,
+    List,
+    Code,
+    Link,
+    EscapeIncompleteHtml
   ],
   "disable_paragraph_elements": false,
   "enable_trailing_linebreaks": true,
@@ -102,10 +112,9 @@ YAMP.set_options({
 // Detect any changes from the input element and update the output render
 text_input.addEventListener('input', () => {
 
-   let result = YAMP.parse(text_input.value);
+   let result = parser.parse(text_input.value);
 
    // Don't forget to sanitize the output for security
    output_elem.innerHtml = DOMPurify.sanitize(result.html);
-
 });
 ```
