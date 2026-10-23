@@ -3,6 +3,9 @@
 
 Welcome to the introduction page!<br>
 
+> [!TIP]
+> The way you interact with YAMP heavily changed in v0.3.0 please consider the page history for older methods.
+
 **To start using YAMP you only need to familiarize yourself with 2 methods:**
 
 # 🖌️Parsing
@@ -13,6 +16,11 @@ parser.parse(input: string);
 ```
 
 The parse method is used to parse a markdown formatted input and return both the parsed html and a char map which maps each visible text charcter in the html back to their original markdown character.
+
+
+> [!WARNING]
+> Please make sure to sanitize your output markdown using an html sanitizer. Otherwise, it may be possible to write markdown in such a way to make it ouput mallicious content.
+
 
 **Arguments**:
 - <ins>input</ins>: **string** (The markdown input that should be parsed)
@@ -52,20 +60,20 @@ When the options are omitted in the constructor. The default options are used.
 ```jsonc
 {
   "enabled_features": [ // Specify features here to enable them
-    YAMP.Header, // yes indeed you have to pass the class as a whole here
-    YAMP.AlternateHeader,
-    YAMP.BlockQuote,
-    YAMP.Emphasis,
-    YAMP.UnderscoreEmphasis,
-    YAMP.Strikethrough,
-    YAMP.List,
-    YAMP.Code,
-    YAMP.CodeBlock,
-    YAMP.Link,
-    YAMP.Image,
-    YAMP.HorizontalRule,
-    YAMP.Table,
-    YAMP.EscapeIncompleteHtml
+    Header, // yes indeed you have to pass the class as a whole here
+    AlternateHeader, // Make sure you don't forget to import these classes from the YAMP distributable
+    BlockQuote,
+    Emphasis,
+    UnderscoreEmphasis,
+    Strikethrough,
+    List,
+    Code,
+    CodeBlock,
+    Link,
+    Image,
+    HorizontalRule,
+    Table,
+    EscapeIncompleteHtml
   ],
   "disable_paragraph_elements": false, // Whether to disable the generation of paragraph elements
   "enable_trailing_linebreaks": true, // Put a linebreak at the end of each line
