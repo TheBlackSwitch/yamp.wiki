@@ -1,3 +1,12 @@
+# YAMP v0.2.1 (23/10/2026)
+### Bugs fixed
+- The add zero width space characters option caused the charmap for inline syntax to be offset.
+- The charmap inside table cells didn't align whatsoever.
+- Charmap caching chached to much if an extended line's parent got re-parsed.
+- Cache data didn't get cleared propperly when removing big chunks of text. This resulted in some text breefly appearing
+
+<br><br>
+
 # YAMP v0.2.0 (4/09/2026)
 ### New features
 - Inline syntax can now span across multiple lines in a single paragraph
