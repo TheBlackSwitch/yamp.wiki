@@ -1,3 +1,15 @@
+# YAMP v0.3.1 (31/10/2026)
+### Changes:
+- [BREAKING] Uugh fixed a spelling mistake. Renamed ``InlineModifer`` -> ``InlineModifier``
+
+<br><br>
+
+# YAMP v0.3.0 (24/10/2026)
+### Changes:
+- [BREAKING] The parser is now instance based. This means that you can construct multiple different parsers with different options without interference.
+
+<br><br>
+
 # YAMP v0.2.1 (23/10/2026)
 ### Bugs fixed
 - The add zero width space characters option caused the charmap for inline syntax to be offset.
