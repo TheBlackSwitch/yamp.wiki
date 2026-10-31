@@ -28,7 +28,7 @@ This class has a couple of methods and properties which we can override:
 
 And lastly the most important method 
 ```ts
-static parse(input: string, CHAR_MAP: CharMap, char_map_line: number, char_map_idx: number, options: options): Array<YAMP.InlineModifer> {
+static parse(input: string, CHAR_MAP: CharMap, char_map_line: number, char_map_idx: number, options: options): Array<YAMP.InlineModifier> {
 
 }
 ```
